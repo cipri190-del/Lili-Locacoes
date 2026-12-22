@@ -1,0 +1,35 @@
+name: Gerar EXE para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyinstaller reportlab
+
+      - name: Gerar EXE
+        run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name GestaoFestas --collect-all reportlab sistema_gestao_festas.py
+
+      - name: Disponibilizar EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: GestaoFestas-Windows
+          path: dist/GestaoFestas.exe
